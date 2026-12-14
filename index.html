@@ -14,12 +14,38 @@
   html,body{margin:0;height:100%;background:#0A2E6E}
   body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
   iframe{flex:1;width:100%;border:0;background:#fff}
-  a{color:#fff;text-align:center;font-size:12px;padding:6px}
+  #bar{display:flex;align-items:center;gap:8px;padding:8px 10px}
+  #bar[hidden],#help[hidden]{display:none}
+  #install{flex:1;min-height:44px;border:0;border-radius:22px;background:#0A7C80;color:#fff;font:bold 15px Tahoma,Arial,sans-serif}
+  #close{width:44px;height:44px;border:0;background:none;color:#fff;font-size:20px}
+  #help{margin:0;padding:0 14px 10px;color:#fff;font-size:14px;line-height:1.9}
 </style>
 </head>
 <body>
+<div id="bar" hidden><button type="button" id="install">ثبّت التطبيق على هاتفك</button><button type="button" id="close" aria-label="إخفاء">✕</button></div>
+<p id="help" hidden></p>
 <iframe src="https://script.google.com/macros/s/AKfycbz5gfnbKSet4Ef9gw_Vi7YbYPYWytyVmw9GhdyYdz1ewhw7mt2kGCejSpMCjOiLsfoI/exec" title="Lab Profit"></iframe>
-<a href="https://script.google.com/macros/s/AKfycbz5gfnbKSet4Ef9gw_Vi7YbYPYWytyVmw9GhdyYdz1ewhw7mt2kGCejSpMCjOiLsfoI/exec">لا يظهر التطبيق؟ افتحه من هنا</a>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+(function () {
+  var bar = document.getElementById('bar'), help = document.getElementById('help'), prompt = null;
+  // لا يظهر الزر داخل التطبيق المثبت
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  bar.hidden = false;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; });
+  window.addEventListener('appinstalled', function () { bar.hidden = true; help.hidden = true; });
+  document.getElementById('close').onclick = function () { bar.hidden = true; help.hidden = true; };
+  document.getElementById('install').onclick = function () {
+    if (prompt) { prompt.prompt(); prompt = null; return; }
+    var ua = navigator.userAgent;
+    help.textContent = /FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(ua)
+      ? 'أنت تفتح الرابط من داخل تطبيق آخر. انسخ الرابط labprofit.github.io وافتحه في Chrome أو Safari.'
+      : /iPhone|iPad|iPod/.test(ua)
+        ? 'في Safari: اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».'
+        : 'في Chrome: اضغط القائمة ⋮ أعلى الشاشة، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إن لم تجدها فقد يكون التطبيق مثبتًا بالفعل.';
+    help.hidden = false;
+  };
+})();
+</script>
 </body>
 </html>
